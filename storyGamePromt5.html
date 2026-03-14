@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Queen Story: Chat With Freddie</title>
+
+<style>
+body{
+margin:0;
+font-family:"Trebuchet MS",sans-serif;
+background:linear-gradient(135deg,#3b0a57,#8b0000,#ff007f);
+background-size:400% 400%;
+animation:bgmove 18s infinite alternate;
+color:white;
+overflow-x:hidden;
+}
+
+@keyframes bgmove{
+0%{background-position:0% 50%}
+100%{background-position:100% 50%}
+}
+
+.stage-light{
+position:fixed;
+width:300px;
+height:300px;
+background:radial-gradient(circle,rgba(255,255,0,0.35),transparent);
+top:-150px;
+animation:moveLight 14s infinite alternate;
+pointer-events:none;
+}
+
+.light2{
+background:radial-gradient(circle,rgba(255,0,200,0.35),transparent);
+right:0;
+animation-duration:18s;
+}
+
+@keyframes moveLight{
+0%{transform:translateX(-200px)}
+100%{transform:translateX(120vw)}
+}
+
+#container{
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+}
+
+#game{
+width:720px;
+background:rgba(0,0,0,0.8);
+padding:30px;
+border-radius:14px;
+border:3px solid gold;
+box-shadow:0 0 30px rgba(255,215,0,0.7);
+position:relative;
+}
+
+h1{
+text-align:center;
+color:gold;
+letter-spacing:2px;
+}
+
+#score{
+text-align:right;
+font-size:14px;
+margin-bottom:10px;
+color:#ffd700;
+}
+
+.decoration{
+position:absolute;
+font-size:26px;
+opacity:0.7;
+}
+
+.dec1{top:10px;left:10px}
+.dec2{top:10px;right:10px}
+.dec3{bottom:10px;left:10px}
+.dec4{bottom:10px;right:10px}
+
+#speaker{
+font-weight:bold;
+font-size:20px;
+color:#ffd700;
+margin-bottom:10px;
+}
+
+#text{
+margin-bottom:20px;
+line-height:1.6em;
+font-size:17px;
+min-height:80px;
+}
+
+.choice{
+display:block;
+width:100%;
+margin:8px 0;
+padding:12px;
+background:linear-gradient(45deg,#ff007f,#ff4500);
+border:none;
+color:white;
+font-size:15px;
+cursor:pointer;
+border-radius:8px;
+transition:0.2s;
+}
+
+.choice:hover{
+transform:scale(1.05);
+box-shadow:0 0 12px gold;
+}
+
+.controls{
+margin-top:20px;
+text-align:center;
+}
+
+.controls button{
+padding:8px 14px;
+margin:0 6px;
+background:#333;
+border:none;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+.controls button:hover{
+background:#555;
+}
+
+.learn{
+margin-top:10px;
+background:#222;
+padding:8px;
+border-radius:6px;
+font-size:13px;
+opacity:0.85;
+}
+
+#achievement{
+text-align:center;
+margin-top:15px;
+font-size:16px;
+color:gold;
+font-weight:bold;
+opacity:0.9;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="stage-light"></div>
+<div class="stage-light light2"></div>
+
+<div id="container">
+
+<div id="game">
+
+<div class="decoration dec1">👑</div>
+<div class="decoration dec2">🎤</div>
+<div class="decoration dec3">🎶</div>
+<div class="decoration dec4">⭐</div>
+
+<h1>Queen Story: A Chat With Freddie</h1>
+
+<div id="score">Score: 0</div>
+
+<div id="speaker"></div>
+<div id="text"></div>
+<div id="choices"></div>
+
+<div class="learn" id="factBox" style="display:none"></div>
+
+<div id="achievement"></div>
+
+<div class="controls">
+<button onclick="goBack()">⬅ Back</button>
+<button onclick="goForward()">Forward ➡</button>
+</div>
+
+</div>
+</div>
+
+<script>
+
+let score=0;
+
+function addPoint(){
+score++;
+document.getElementById("score").innerText="Score: "+score;
+}
+
+/* Typing effect */
+function typeText(text, element){
+let i=0;
+element.innerHTML="";
+let interval=setInterval(()=>{
+element.innerHTML += text[i];
+i++;
+if(i>=text.length) clearInterval(interval);
+},20);
+}
+
+/* Determine Achievement */
+function checkAchievement(){
+let ach="";
+if(score<=2) ach="Casual Listener 🎵";
+else if(score<=5) ach="Queen Fan 👑";
+else ach="Rock Legend 🤘";
+document.getElementById("achievement").innerText="Achievement: "+ach;
+}
+
+/* Show fact */
+function showFact(fact){
+let box=document.getElementById("factBox");
+if(fact){
+box.style.display="block";
+box.innerText="Learn more: "+fact;
+}else{
+box.style.display="none";
+}
+}
+
+/* Game nodes */
+
+const game={
+startNode:"intro",
+nodes:{
+intro:{speaker:"Freddie",text:"Hello darling! I'm Freddie. Welcome to my story. What shall we talk about?",choices:[{text:"Your childhood",next:"childhood"},{text:"How Queen started",next:"queen_start"},{text:"Your biggest performances",next:"live_aid"}]},
+childhood:{speaker:"Freddie",text:"I was born Farrokh Bulsara in Zanzibar in 1946. Later I studied in India and formed my first band called The Hectics.",fact:"Freddie Mercury was born on Zanzibar (now part of Tanzania).",choices:[{text:"Why did you move to England?",next:"move"},{text:"Did you already love music?",next:"music"}]},
+music:{speaker:"Freddie",text:"Music fascinated me early. I loved piano and dramatic singers.",choices:[{text:"Who inspired you?",next:"inspiration"},{text:"How did Queen begin?",next:"queen_start"}]},
+inspiration:{speaker:"Freddie",text:"Artists like Jimi Hendrix and Liza Minnelli inspired my theatrical style.",choices:[{text:"Back to Queen's beginning",next:"queen_start"}]},
+move:{speaker:"Freddie",text:"After the Zanzibar Revolution in 1964 my family moved to England.",fact:"Freddie studied graphic design at Ealing Art College in London.",choices:[{text:"Did you meet your bandmates there?",next:"queen_start"},{text:"Return to start",next:"intro"}]},
+queen_start:{speaker:"Freddie",text:"I joined Brian May and Roger Taylor's band Smile and suggested renaming it Queen.",fact:"Queen's lineup became Freddie Mercury, Brian May, Roger Taylor, and John Deacon.",choices:[{text:"What made Queen unique?",next:"style"},{text:"Tell me about Bohemian Rhapsody",next:"bohemian"},{text:"Quick quiz!",next:"quiz"}]},
+quiz:{speaker:"Freddie",text:"Quiz time! Which instrument did I usually play on stage?",choices:[{text:"Piano",next:"quiz_correct"},{text:"Drums",next:"quiz_wrong"},{text:"Bass",next:"quiz_wrong"}]},
+quiz_correct:{speaker:"Freddie",text:"Correct! The piano was central to many Queen songs.",choices:[{text:"Continue story",next:"bohemian"}],action:"score"},
+quiz_wrong:{speaker:"Freddie",text:"Not quite! I usually played the piano while singing.",choices:[{text:"Continue story",next:"bohemian"}]},
+style:{speaker:"Freddie",text:"Each band member wrote songs. That's why Queen had such variety.",choices:[{text:"Tell me about Bohemian Rhapsody",next:"bohemian"}]},
+bohemian:{speaker:"Freddie",text:"Bohemian Rhapsody combined opera, rock and ballad sections.",fact:"The song took weeks to record and used many vocal overdubs.",choices:[{text:"Did people like it?",next:"bohemian_success"},{text:"What happened after?",next:"live_aid"}]},
+bohemian_success:{speaker:"Freddie",text:"Indeed! It became one of Queen's most famous songs.",choices:[{text:"Next big moment",next:"live_aid"}],action:"score"},
+live_aid:{speaker:"Freddie",text:"Our Live Aid performance in 1985 at Wembley Stadium became legendary.",fact:"Queen only had about 20 minutes on stage but it became one of the most famous live performances in rock history.",choices:[{text:"Why was it special?",next:"live_detail"},{text:"What happened later in your life?",next:"later"}]},
+live_detail:{speaker:"Freddie",text:"Thousands of fans sang together with us. Pure magic.",choices:[{text:"Continue story",next:"later"}],action:"score"},
+later:{speaker:"Freddie",text:"Later I kept recording music even while facing illness. Music never stopped.",choices:[{text:"Your legacy?",next:"legacy"}]},
+legacy:{speaker:"Freddie",text:"I hope people remember the joy of music and performance. The show must go on!",choices:[{text:"Play again",next:"intro"}]}
+}
+
+};
+
+/* Navigation */
+let history=[];
+let future=[];
+let current=game.startNode;
+
+function render(){
+const node=game.nodes[current];
+document.getElementById("speaker").innerText=node.speaker;
+typeText(node.text,document.getElementById("text"));
+showFact(node.fact);
+if(node.action==="score"){addPoint();node.action=null;}
+if(current==="intro"){document.getElementById("achievement").innerText="";} 
+else if(node.choices.length===1 && node.choices[0].text==="Play again"){checkAchievement();}
+const div=document.getElementById("choices");
+div.innerHTML="";
+node.choices.forEach(choice=>{
+let btn=document.createElement("button");
+btn.className="choice";
+btn.innerText=choice.text;
+btn.onclick=()=>{
+history.push(current);
+future=[];
+current=choice.next;
+render();
+};
+div.appendChild(btn);
+});
+}
+
+function goBack(){if(history.length>0){future.push(current);current=history.pop();render();}}
+function goForward(){if(future.length>0){history.push(current);current=future.pop();render();}}
+
+render();
+
+</script>
+
+</body>
+</html>
